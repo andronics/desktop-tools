@@ -1,18 +1,13 @@
 [project]
 name = "desktop-tools"
 # Owned by release-please: never edit by hand (see the wiki's Release-Process page).
-<<<<<<< before updating
 version = "0.1.16"
 description = "Stephen\u0027s desktop tools in Python: barctl (the Polybar controller), barmenu and the rest of the dotfiles\u0027 tools"
-=======
-version = "0.0.0"
-description = "Stephen's desktop tools in Python: barctl (the Polybar controller), barmenu and the rest of the dotfiles' tools"
->>>>>>> after updating
 readme = "README.md"
 requires-python = ">=3.13"
 license = "Unlicense"
 dependencies = [
-    "interpose @ git+https://github.com/metalayerlab/interpose@v0.2.0",
+    "interpose @ git+https://github.com/metalayerlab/interpose@v0.5.0",
     "pyyaml>=6.0",
     "typer>=0.15",
 ]
