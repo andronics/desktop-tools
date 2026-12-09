@@ -46,7 +46,6 @@ def test_the_zsh_menus_carried_over() -> None:
         "screenshot",
         "session",
         "settings",
-        "tessera",
         "theme",
         "vpn",
     ]

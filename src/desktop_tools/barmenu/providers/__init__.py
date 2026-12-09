@@ -29,7 +29,6 @@ NAMES = (
     "scanner_devices",
     "scanner_folders",
     "scanner_presets",
-    "tessera",
     "theme",
 )
 TIMEOUT = 2.0  # seconds a provider's query may take before its menu opens without the state

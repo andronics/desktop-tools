@@ -56,7 +56,7 @@ flowchart LR
 | `barctl/sources/scanner.py` | The scanner source: presence from DNS-SD (`_uscan._tcp`), an unadvertised scanner's status at most every 10 minutes, USB by `udevadm monitor`; our scans' progress only while their lock is held |
 | `common/confirm.py` | The rofi Yes/No, moved from crew (record 0004 §3): crew and `devices` both ask through it |
 | `barmenu/menus.py`, `menus.toml` | Menus as data, rofi placement, current rows as rofi's active rows, the detached launch |
-| `barmenu/providers/` | Menus whose rows come from Python when they open (`theme`, `lock`, `tessera`, and the printer and scanner menus of record 0004), from read-only queries with a 2 s limit; state-free rows when a query fails (records 0001 and 0002). `tessera` reads only `tessera status --json`, never an entry name, and passes COORDINATOR, CLAUDECODE and TESSERA_ACTOR to tessera untouched |
+| `barmenu/providers/` | Menus whose rows come from Python when they open (`theme`, `lock`, and the printer and scanner menus of record 0004), from read-only queries with a 2 s limit; state-free rows when a query fails (record 0001) |
 | `barctl/modules.py` `Module.glyph_for` | The one place that decides a module's glyph (override, pushed, default), used by `render`, `store.shown`, `ops.module_info` and the menu prompt (record 0002 §7) |
 | `barmenu/cli.py` | `barmenu`: a subcommand per menu, `run`, `list` |
 | `crew/cli.py`, `crew/fast.py` | `crew`: the fast path for `status` and `bar`, then the Typer app (`crew/app.py`) with run records |
