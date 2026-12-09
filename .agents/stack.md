@@ -28,7 +28,7 @@ Python >= 3.13 with uv: always `uv run`, never `pip install` or activate the ven
 | `tests/unit/`, `tests/integration/` | pytest; integration is marked and opt-in |
 | `docs/wiki/`, `docs/design/` | The wiki (`.standard.toml`, T); design records |
 | `docs/ai/` | Prompts, review checklist (T) |
-| `contrib/` | `system-packages.txt` (apt `build:`/`runtime:`) |
+| `contrib/` | `system-packages.txt` (apt `build:`/`runtime:`; pacman `pacman-build:`/`pacman-runtime:`) |
 | `CHANGELOG.md`, `pyproject.toml` version, `.release-please-manifest.json` | release-please only |
 
 ## Conventions
