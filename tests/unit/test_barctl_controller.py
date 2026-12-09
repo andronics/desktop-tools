@@ -3,6 +3,7 @@ clean stop (ported from tests/barctl.zsh's `run` cases)."""
 
 from __future__ import annotations
 
+import contextlib
 import os
 import signal
 import subprocess
@@ -78,6 +79,20 @@ def wait_for(check: Callable[[], bool], timeout: float = 3.0) -> bool:
     return False
 
 
+@contextlib.contextmanager
+def in_thread(controller: Controller) -> Iterator[None]:
+    """Run the controller, and stop it even when the test fails: one left running keeps writing,
+    into whichever runtime folder the environment names by then (the next test's)."""
+    thread = threading.Thread(target=controller.run, daemon=True)
+    thread.start()
+    try:
+        yield
+    finally:
+        controller.stop_event.set()
+        thread.join(3)
+        assert not thread.is_alive()
+
+
 def test_runs_sources_and_answers(running: tuple[Controller, list[str]]) -> None:
     controller, pokes = running
     assert wait_for(lambda: "ticker" in pokes)
@@ -132,14 +147,15 @@ def test_a_source_that_ends_is_restarted_and_marked_unavailable(
             self.set_all("active", glyph="O")
 
     pokes: list[str] = []
+    seen: list[str] = []  # the health at each restart
     controller = Controller(config, retry=0.05, poke=pokes.append, sources={"volume": Once})
-    controller.log = lambda message: None
-    thread = threading.Thread(target=controller.run, daemon=True)
-    thread.start()
-    assert wait_for(lambda: Once.runs >= 3)
-    assert st.source_health("volume")["state"] == "failing"  # it keeps ending at once
-    controller.stop_event.set()
-    thread.join(3)
+    # The controller logs after it has written an ended source's health and before it starts it
+    # again, which writes "running": reading it from here can't race the restart.
+    controller.log = lambda message: seen.append(st.source_health("volume")["state"])
+    with in_thread(controller):
+        assert wait_for(lambda: len(seen) >= 3)
+    assert Once.runs >= 3
+    assert seen[:3] == ["failing"] * 3  # it keeps ending at once
 
 
 def test_a_crashing_source_stops_the_controller(config: dict[str, mods.Module]) -> None:
@@ -158,11 +174,8 @@ def test_a_missing_command_is_retried(config: dict[str, mods.Module]) -> None:
     logged: list[str] = []
     controller = Controller(config, retry=0.01, poke=lambda m: None, sources={"volume": Missing})
     controller.log = logged.append
-    thread = threading.Thread(target=controller.run, daemon=True)
-    thread.start()
-    assert wait_for(lambda: len(logged) >= 4)
-    controller.stop_event.set()
-    thread.join(3)
+    with in_thread(controller):
+        assert wait_for(lambda: len(logged) >= 4)
     assert not controller.failed.is_set()
 
 
