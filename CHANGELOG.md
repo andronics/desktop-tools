@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.17](https://github.com/andronics/desktop-tools/compare/v0.1.16...v0.1.17) (2026-12-09)
+
+
+### 🐛 Bug Fixes
+
+* **completions:** support typer 0.29.3 ([#63](https://github.com/andronics/desktop-tools/issues/63)) ([1418032](https://github.com/andronics/desktop-tools/commit/1418032a032c268b0d0351a1f77698eb90d1f6c4))
+
 ## [0.1.16](https://github.com/andronics/desktop-tools/compare/v0.1.15...v0.1.16) (2026-11-12)
 
 
