@@ -372,3 +372,4 @@ and locking and unlocking switch md-shield_lock and md-shield_lock_open on the b
 |---|---|
 | 2026-11-11 | Proposed by the desktop coordinator |
 | 2026-11-11 | Approved: Stephen via the arbiter, 2026-11-11, ❓ 2026-11-11 Approve Desktop Tools Record 0002 Tessera Bar Menu (option a, the recommendations on the open questions) |
+| 2026-12-09 | The menu (§1-6) is withdrawn and removed: tessera is retired (Stephen, 2026-12-09: "Remove it and add sync timer"). `glyph_override` (§7) stays |

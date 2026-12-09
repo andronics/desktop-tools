@@ -130,7 +130,7 @@ downgrading desktop-tools; `barctl doctor` names the key it can't read.
 ### `barctl doctor` says "the bar runs in an agent's environment"
 
 The controller or a bar was started from a shell with `COORDINATOR`, `CLAUDECODE` or `TESSERA_ACTOR` set (an agent's
-or coordinator's session). Menus such as tessera's then refuse to act. Restart it from a terminal outside any agent
+or coordinator's session). The printer and scanner actions then refuse to run. Restart it from a terminal outside any agent
 session: `barctl restart`, and `systemctl --user restart barctl.service` for the controller.
 
 ### `error: cannot read DESKTOP_TOOLS_..._FILE`

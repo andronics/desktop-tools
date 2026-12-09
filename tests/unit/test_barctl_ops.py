@@ -473,9 +473,9 @@ def test_config_override_and_packaged(isolate: Path) -> None:
 
 # ---------------------------------------------------------------- glyph overrides (record 0002 §7)
 
-TESSERA = """
-[modules.tessera]
-pusher = "tessera"
+OVERRIDES = """
+[modules.keys]
+pusher = "keys"
 glyph = "D"
 glyph_override = { idle = "I", active = "A" }
 
@@ -492,7 +492,7 @@ glyph = "D"
 @pytest.fixture
 def overridden(isolate: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     path = isolate / "modules.toml"
-    path.write_text(TESSERA)
+    path.write_text(OVERRIDES)
     monkeypatch.setenv("BARCTL_CONFIG", str(path))
     return path
 
@@ -515,10 +515,10 @@ def test_glyph_override_errors_name_the_key(isolate: Path, toml: str, message: s
 
 def test_glyph_override_parses(overridden: Path) -> None:
     found = mods.load(overridden)
-    assert found["tessera"].glyph_override == {"idle": "I", "active": "A"}
+    assert found["keys"].glyph_override == {"idle": "I", "active": "A"}
     assert found["all"].glyph_override == "S"
     assert found["plain"].glyph_override is None
-    assert found["tessera"].as_dict()["glyph_override"] == {"idle": "I", "active": "A"}
+    assert found["keys"].as_dict()["glyph_override"] == {"idle": "I", "active": "A"}
 
 
 def test_packaged_modules_set_no_override() -> None:
@@ -530,11 +530,11 @@ def test_shown_ignores_a_glyph_an_override_hides(overridden: Path) -> None:
 
     found = mods.load(overridden)
     one, two = {"tier": "idle", "glyph": "P1"}, {"tier": "idle", "glyph": "P2"}
-    # tessera overrides idle: a push that changes only the glyph is not a change
-    assert store.shown(found["tessera"], one, 0) == store.shown(found["tessera"], two, 0)
+    # keys overrides idle: a push that changes only the glyph is not a change
+    assert store.shown(found["keys"], one, 0) == store.shown(found["keys"], two, 0)
     # ... but its alert tier has no override, so the pushed glyph still shows
     a1, a2 = {**one, "tier": "alert"}, {**two, "tier": "alert"}
-    assert store.shown(found["tessera"], a1, 0) != store.shown(found["tessera"], a2, 0)
+    assert store.shown(found["keys"], a1, 0) != store.shown(found["keys"], a2, 0)
     assert store.shown(found["plain"], one, 0) != store.shown(found["plain"], two, 0)
 
 
@@ -543,22 +543,22 @@ def test_store_does_not_poke_for_a_hidden_glyph(overridden: Path) -> None:
 
     found = mods.load(overridden)
     pokes: list[str] = []
-    assert store.store(found["tessera"], {"tier": "idle", "glyph": "P1"}, pokes.append, now=1.0)
-    assert pokes == ["tessera"]
-    assert store.store(found["tessera"], {"tier": "idle", "glyph": "P2"}, pokes.append, now=2.0)
-    assert pokes == ["tessera"]  # written, not poked
+    assert store.store(found["keys"], {"tier": "idle", "glyph": "P1"}, pokes.append, now=1.0)
+    assert pokes == ["keys"]
+    assert store.store(found["keys"], {"tier": "idle", "glyph": "P2"}, pokes.append, now=2.0)
+    assert pokes == ["keys"]  # written, not poked
     assert store.store(found["plain"], {"tier": "idle", "glyph": "P1"}, pokes.append, now=1.0)
     assert store.store(found["plain"], {"tier": "idle", "glyph": "P2"}, pokes.append, now=2.0)
-    assert pokes == ["tessera", "plain", "plain"]
+    assert pokes == ["keys", "plain", "plain"]
 
 
 def test_status_gives_the_glyph_source_and_the_pushed_glyph(overridden: Path, bar: FakeBar) -> None:
     now = time.time()
-    st.write("tessera", {"tier": "idle", "glyph": "P", "updated": now})
+    st.write("keys", {"tier": "idle", "glyph": "P", "updated": now})
     st.write("plain", {"tier": "idle", "glyph": "P", "updated": now})
     found = {m["name"]: m for m in ops.status(now)["modules"]}
-    assert (found["tessera"]["glyph"], found["tessera"]["glyph_source"]) == ("I", "override-tier")
-    assert found["tessera"]["glyph_pushed"] == "P"
+    assert (found["keys"]["glyph"], found["keys"]["glyph_source"]) == ("I", "override-tier")
+    assert found["keys"]["glyph_pushed"] == "P"
     assert (found["plain"]["glyph"], found["plain"]["glyph_source"]) == ("P", "pushed")
     assert found["plain"]["glyph_pushed"] == "P"
     # no state: the override for unavailable, else the default; nothing pushed
@@ -575,18 +575,18 @@ def test_menu_prompt_uses_the_glyph_the_bar_shows(
     from desktop_tools.barmenu import menus as bm
 
     path = overridden
-    path.write_text(path.read_text() + '\n[[modules.tessera.menu]]\nlabel = "L"\ncommand = ["x"]\n')
+    path.write_text(path.read_text() + '\n[[modules.keys.menu]]\nlabel = "L"\ncommand = ["x"]\n')
     shown: list[bm.Menu] = []
     monkeypatch.setattr(bm, "choose", lambda menu, extra=None: shown.append(menu))
-    st.write("tessera", {"tier": "idle", "glyph": "P"})
-    ops.menu("tessera")
+    st.write("keys", {"tier": "idle", "glyph": "P"})
+    ops.menu("keys")
     assert shown[0].glyph == "I"
 
 
 def test_doctor_lists_each_override(overridden: Path, bar: FakeBar) -> None:
     found = {c["name"]: c for c in doctor.checks()}
-    assert found["glyph tessera"] == {
-        "name": "glyph tessera",
+    assert found["glyph keys"] == {
+        "name": "glyph keys",
         "state": "ok",
         "detail": "override for idle, active",
         "fix": "",
