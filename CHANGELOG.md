@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.2.0](https://github.com/andronics/desktop-tools/compare/v0.1.17...v0.2.0) (2026-12-09)
+
+
+### ⚠ BREAKING CHANGES
+
+* **barmenu:** remove the tessera menu ([#69](https://github.com/andronics/desktop-tools/issues/69))
+
+### ✨ Features
+
+* **barmenu:** remove the tessera menu ([#69](https://github.com/andronics/desktop-tools/issues/69)) ([e5f1bd0](https://github.com/andronics/desktop-tools/commit/e5f1bd0b8807ab03e63ba262324d00528fe315d8))
+
 ## [0.1.17](https://github.com/andronics/desktop-tools/compare/v0.1.16...v0.1.17) (2026-12-09)
 
 
