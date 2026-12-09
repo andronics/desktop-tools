@@ -41,6 +41,25 @@ def test_check_spots_a_stale_file(tmp_path: Path) -> None:
     assert completions.write(tmp_path, check=True, emit=lines.append) == 0
 
 
+def test_choices_without_a_click_type() -> None:
+    """typer 0.29 dropped click: a parameter has no `.type`, only a type descriptor."""
+    import enum
+    from types import SimpleNamespace
+
+    class Mode(enum.StrEnum):
+        ON = "on"
+        OFF = "off"
+
+    enum_param = SimpleNamespace(type_descriptor=SimpleNamespace(annotation=Mode))
+    optional_param = SimpleNamespace(type_descriptor=SimpleNamespace(annotation=Mode | None))
+    plain_param = SimpleNamespace(type_descriptor=SimpleNamespace(annotation=str))
+    click_param = SimpleNamespace(type=SimpleNamespace(choices=["a", "b"]))
+    assert completions._choices(enum_param) == ["on", "off"]
+    assert completions._choices(optional_param) == ["on", "off"]
+    assert completions._choices(plain_param) is None
+    assert completions._choices(click_param) == ["a", "b"]
+
+
 def test_barctl_completion() -> None:
     text = (COMMITTED / "_barctl_cmd").read_text()
     assert text.startswith("#compdef barctl\n")

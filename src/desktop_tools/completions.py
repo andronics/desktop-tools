@@ -12,6 +12,7 @@ are stale); `desktop-tools completions zsh --out <dir>` writes the installed ver
 from __future__ import annotations
 
 import sys
+import typing
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -76,10 +77,24 @@ def _helper(tool: Tool, tag: str, command: str) -> list[str]:
     ]
 
 
+def _choices(param: Any) -> list[str] | None:
+    """The fixed values of a parameter: click's `type.choices`, or, on typer 0.29+
+    (which dropped click and the `type` attribute), the members of its enum type."""
+    found = getattr(getattr(param, "type", None), "choices", None)
+    if found:
+        return [str(c) for c in found]
+    annotation = getattr(getattr(param, "type_descriptor", None), "annotation", None)
+    for candidate in (annotation, *typing.get_args(annotation)):
+        members = getattr(candidate, "__members__", None)
+        if members:
+            return [str(m.value) for m in members.values()]
+    return None
+
+
 def _spec(tool: Tool, param: Any) -> str:
     kind = getattr(param, "param_type_name", "")
     help_ = _desc(getattr(param, "help", "") or "")
-    choices = getattr(param.type, "choices", None)
+    choices = _choices(param)
     if kind == "option":
         names = [*param.opts, *param.secondary_opts]
         if param.is_flag:
